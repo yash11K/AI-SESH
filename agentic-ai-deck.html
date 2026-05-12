@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic AI — Internal Session</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<style>
+  :root {
+    --cream: #f6f3ec;
+    --ink: #1a1a1a;
+    --accent: #d04b1f;
+    --slate: #6b6b6b;
+    --line: #d9d2c4;
+    --code-bg: #1f1d1a;
+    --font-display: 'Fraunces', serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--cream);
+    font-family: var(--font-body);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* --- Grain overlay --- */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 256px 256px;
+  }
+
+  /* --- Slide container --- */
+  .deck {
+    width: 100vw; height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+    padding: 0;
+  }
+
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* --- Top bar --- */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 56px 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--slate);
+    flex-shrink: 0;
+  }
+
+  .topbar .kicker {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* --- Main content area --- */
+  .slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 120px;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* --- Bottom bar --- */
+  .bottombar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 56px 28px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--slate);
+    flex-shrink: 0;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 2px;
+    background: var(--line);
+    margin: 0 32px;
+    border-radius: 1px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 1px;
+    transition: width 0.4s ease;
+  }
+
+  /* --- Typography --- */
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 3.6rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+
+  h1 em, h2 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 2.6rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.6rem;
+    line-height: 1.3;
+    color: var(--slate);
+    margin-bottom: 32px;
+  }
+
+  p, li {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .subtitle {
+    font-family: var(--font-body);
+    font-weight: 300;
+    font-size: 1.35rem;
+    line-height: 1.6;
+    color: var(--slate);
+    max-width: 680px;
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+
+  /* --- Two column layout --- */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  /* --- Comparison boxes --- */
+  .compare-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 40px;
+  }
+
+  .compare-card h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.3rem;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+
+  .compare-card ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .compare-card ul li {
+    padding: 8px 0;
+    font-size: 1rem;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .compare-card ul li:last-child { border-bottom: none; }
+
+  .compare-card ul li::before {
+    content: attr(data-icon);
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  /* --- Diagram containers --- */
+  .diagram-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
+  }
+
+  .diagram-container svg {
+    max-width: 900px;
+    width: 100%;
+  }
+
+  /* --- Pill / tag styles --- */
+  .pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    padding: 6px 16px;
+    border-radius: 100px;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    background: white;
+    margin: 4px;
+  }
+
+  .pill.accent {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(208, 75, 31, 0.06);
+  }
+
+  /* --- Roadmap grid --- */
+  .roadmap-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 16px;
+  }
+
+  .roadmap-item {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 28px 24px;
+    background: white;
+    transition: border-color 0.2s;
+  }
+
+  .roadmap-item .part-num {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .roadmap-item .part-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .roadmap-item .part-time {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--slate);
+  }
+
+  /* --- Decision list --- */
+  .decision-list {
+    list-style: none;
+    padding: 0;
+    max-width: 720px;
+  }
+
+  .decision-list li {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    font-size: 1.05rem;
+  }
+
+  .decision-list li:last-child { border-bottom: none; }
+
+  .decision-list .icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 24px;
+    text-align: center;
+  }
+
+  /* --- Side navigation --- */
+  .sidenav {
+    position: fixed;
+    top: 0; left: 0;
+    width: 320px; height: 100vh;
+    background: white;
+    border-right: 1px solid var(--line);
+    z-index: 1000;
+    transform: translateX(-100%);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+    padding: 40px 28px;
+  }
+
+  .sidenav.open { transform: translateX(0); }
+
+  .sidenav-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 26, 26, 0.15);
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+  }
+
+  .sidenav-overlay.open { opacity: 1; visibility: visible; }
+
+  .sidenav h2 {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+    color: var(--ink);
+  }
+
+  .sidenav .nav-section {
+    margin-bottom: 20px;
+  }
+
+  .sidenav .nav-section-title {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .sidenav .nav-item {
+    display: block;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    color: var(--slate);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-family: var(--font-body);
+  }
+
+  .sidenav .nav-item:hover { background: var(--cream); color: var(--ink); }
+  .sidenav .nav-item.current { background: var(--cream); color: var(--ink); font-weight: 500; }
+
+  /* --- Title slide special --- */
+  .slide-title .slide-body {
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .slide-title h1 {
+    font-size: 4.5rem;
+    margin-bottom: 16px;
+  }
+
+  .slide-title .session-meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 36px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--slate);
+  }
+
+  .slide-title .session-meta span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .title-rule {
+    width: 64px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+    margin-bottom: 24px;
+  }
+
+  /* --- Code block overrides --- */
+  pre[class*="language-"] {
+    background: var(--code-bg) !important;
+    border-radius: 10px;
+    padding: 28px 32px !important;
+    font-size: 0.88rem;
+    line-height: 1.7;
+    margin: 0;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  code[class*="language-"] {
+    font-family: var(--font-mono) !important;
+    font-size: 0.88rem;
+  }
+
+  .token.comment { color: #6b6b6b !important; }
+  .token.string { color: #e6a45a !important; }
+  .token.keyword { color: #d04b1f !important; }
+  .token.function { color: #c9a87c !important; }
+  .token.decorator { color: #d04b1f !important; }
+  .token.number { color: #e6a45a !important; }
+  .token.builtin { color: #c9a87c !important; }
+  .token.operator { color: #d9d2c4 !important; }
+
+  /* --- Component cards grid --- */
+  .component-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .component-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px 18px;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+
+  .component-card .comp-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 14px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    background: var(--cream);
+  }
+
+  .component-card .comp-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .component-card .comp-desc {
+    font-size: 0.8rem;
+    color: var(--slate);
+    line-height: 1.5;
+  }
+
+  /* --- Table styles --- */
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 0.95rem;
+  }
+
+  .comparison-table th {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--slate);
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--line);
+    font-weight: 500;
+  }
+
+  .comparison-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    color: var(--ink);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .comparison-table tr:last-child td { border-bottom: none; }
+
+  .comparison-table .col-feature { width: 28%; color: var(--slate); font-weight: 500; }
+
+  /* --- AWS grid --- */
+  .aws-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .aws-tile {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 14px;
+    text-align: center;
+  }
+
+  .aws-tile .aws-name {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .aws-tile .aws-role {
+    font-size: 0.7rem;
+    color: var(--slate);
+    line-height: 1.4;
+  }
+
+  .aws-tile.core {
+    border-color: var(--accent);
+    background: rgba(208, 75, 31, 0.03);
+  }
+
+  /* --- Takeaway list --- */
+  .takeaway-list {
+    list-style: none;
+    padding: 0;
+    counter-reset: takeaway;
+  }
+
+  .takeaway-list li {
+    counter-increment: takeaway;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.1rem;
+    line-height: 1.6;
+    display: flex;
+    gap: 20px;
+    align-items: baseline;
+  }
+
+  .takeaway-list li:last-child { border-bottom: none; }
+
+  .takeaway-list li::before {
+    content: counter(takeaway);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.3rem;
+    color: var(--accent);
+    flex-shrink: 0;
+    width: 28px;
+  }
+
+  /* --- Callout box --- */
+  .callout {
+    padding: 20px 28px;
+    background: white;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    margin-top: 24px;
+  }
+
+  .callout p {
+    font-size: 0.95rem;
+    color: var(--slate);
+    line-height: 1.6;
+  }
+
+  /* --- Three column layout --- */
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px;
+    margin-top: 16px;
+  }
+
+  /* --- Token visual --- */
+  .token-visual {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+
+  .tok {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: white;
+  }
+
+  .tok.input { border-color: #7ca7c9; background: rgba(124, 167, 201, 0.08); }
+  .tok.output { border-color: var(--accent); background: rgba(208, 75, 31, 0.06); }
+
+  /* --- Q&A slide --- */
+  .slide-qa .slide-body {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .slide-qa h1 {
+    font-size: 5rem;
+  }
+
+  /* --- Pill cloud --- */
+  .pill-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    max-width: 800px;
+  }
+
+  /* --- Info row --- */
+  .info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .info-row:last-child { border-bottom: none; }
+
+  .info-row .ir-num {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.4rem;
+    color: var(--accent);
+    flex-shrink: 0;
+    width: 32px;
+  }
+
+  .info-row .ir-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .info-row .ir-desc {
+    font-size: 0.9rem;
+    color: var(--slate);
+    line-height: 1.5;
+  }
+
+  /* --- Score card row --- */
+  .score-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 16px;
+  }
+
+  .score-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px;
+  }
+
+  .score-card .sc-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .score-card .sc-desc {
+    font-size: 0.85rem;
+    color: var(--slate);
+    line-height: 1.5;
+  }
+
+  /* --- Not-covered list --- */
+  .notcovered-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .notcovered-item {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 20px 22px;
+  }
+
+  .notcovered-item .nc-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .notcovered-item .nc-desc {
+    font-size: 0.82rem;
+    color: var(--slate);
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ======================== SLIDE 1: TITLE ======================== -->
+  <div class="slide slide-title active" data-section="">
+    <div class="topbar">
+      <span></span>
+      <span class="counter">1 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="title-rule"></div>
+      <h1>Agentic <em>AI</em></h1>
+      <h3>From concepts to production-ready agents</h3>
+      <p class="subtitle">An internal session covering foundations, economics, the AWS stack, grounding, memory, and production readiness.</p>
+      <div class="session-meta">
+        <span>Internal Session</span>
+        <span>~75 min</span>
+        <span>2025</span>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span></span>
+      <div class="progress-track"><div class="progress-fill" style="width: 0%"></div></div>
+      <span class="counter">1 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 2: ROADMAP ======================== -->
+  <div class="slide" data-section="Foundations">
+    <div class="topbar">
+      <span class="kicker">Foundations</span>
+      <span class="counter">2 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Overview</div>
+      <h2>Today's <em>roadmap</em></h2>
+      <div class="roadmap-grid">
+        <div class="roadmap-item">
+          <div class="part-num">Part 1</div>
+          <div class="part-title">Foundations</div>
+          <div class="part-time">~15 min</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="part-num">Part 2</div>
+          <div class="part-title">Economics</div>
+          <div class="part-time">~10 min</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="part-num">Part 3</div>
+          <div class="part-title">AWS Stack</div>
+          <div class="part-time">~25 min</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="part-num">Part 4</div>
+          <div class="part-title">Grounding & Memory</div>
+          <div class="part-time">~15 min</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="part-num">Part 5</div>
+          <div class="part-title">Production Readiness</div>
+          <div class="part-time">~15 min</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="part-num">Part 6</div>
+          <div class="part-title">Wrap-up</div>
+          <div class="part-time">~5 min</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Foundations</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">2 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 3: WHAT IS AGENTIC ======================== -->
+  <div class="slide" data-section="Foundations">
+    <div class="topbar">
+      <span class="kicker">Foundations</span>
+      <span class="counter">3 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Definition</div>
+      <h2>What is <em>"Agentic"</em>?</h2>
+      <div class="two-col" style="margin-top: 12px;">
+        <div class="compare-card">
+          <h3>Chatbot</h3>
+          <ul>
+            <li data-icon="&rarr;">Single turn: prompt in, answer out</li>
+            <li data-icon="&rarr;">No tool access</li>
+            <li data-icon="&rarr;">No persistent state</li>
+            <li data-icon="&rarr;">Human drives every step</li>
+          </ul>
+        </div>
+        <div class="compare-card" style="border-color: var(--accent);">
+          <h3 style="color: var(--accent);">Agent</h3>
+          <ul>
+            <li data-icon="&rarr;">Multi-turn: plans, acts, observes, adapts</li>
+            <li data-icon="&rarr;">Uses tools (APIs, DBs, code)</li>
+            <li data-icon="&rarr;">Maintains context & memory</li>
+            <li data-icon="&rarr;">Autonomous decision-making loop</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Foundations</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">3 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 4: WHAT IS AN AGENTIC SOLUTION ======================== -->
+  <div class="slide" data-section="Foundations">
+    <div class="topbar">
+      <span class="kicker">Foundations</span>
+      <span class="counter">4 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Anatomy</div>
+      <h2>What is an agentic <em>solution</em>?</h2>
+      <p class="subtitle" style="margin-bottom: 36px;">Four primitives combine into something greater than the sum.</p>
+      <div class="diagram-container">
+        <svg viewBox="0 0 800 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- LLM box -->
+          <rect x="20" y="80" width="160" height="100" rx="10" fill="white" stroke="#d9d2c4" stroke-width="1.5"/>
+          <text x="100" y="118" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="18" fill="#1a1a1a">LLM</text>
+          <text x="100" y="145" text-anchor="middle" font-family="Inter" font-size="12" fill="#6b6b6b">Reasoning</text>
+          <text x="100" y="162" text-anchor="middle" font-family="Inter" font-size="12" fill="#6b6b6b">engine</text>
+          <!-- Arrow 1 -->
+          <line x1="180" y1="130" x2="216" y2="130" stroke="#d9d2c4" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <polygon points="216,125 226,130 216,135" fill="#d9d2c4"/>
+          <!-- Tools box -->
+          <rect x="226" y="80" width="160" height="100" rx="10" fill="white" stroke="#d04b1f" stroke-width="1.5"/>
+          <text x="306" y="118" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="18" fill="#d04b1f">Tools</text>
+          <text x="306" y="145" text-anchor="middle" font-family="Inter" font-size="12" fill="#6b6b6b">APIs, databases,</text>
+          <text x="306" y="162" text-anchor="middle" font-family="Inter" font-size="12" fill="#6b6b6b">code execution</text>
+          <!-- Arrow 2 -->
+          <line x1="386" y1="130" x2="422" y2="130" stroke="#d9d2c4" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <polygon points="422,125 432,130 422,135" fill="#d9d2c4"/>
+          <!-- Memory box -->
+          <rect x="432" y="80" width="160" height="100" rx="10" fill="white" stroke="#d9d2c4" stroke-width="1.5"/>
+          <text x="512" y="118" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="18" fill="#1a1a1a">Memory</text>
+          <text x="512" y="145" text-anchor="middle" font-family="Inter" font-size="12" fill="#6b6b6b">Context window</text>
+          <text x="512" y="162" text-anchor="middle" font-family="Inter" font-size="12" fill="#6b6b6b">& long-term store</text>
+          <!-- Arrow 3 -->
+          <line x1="592" y1="130" x2="628" y2="130" stroke="#d9d2c4" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <polygon points="628,125 638,130 628,135" fill="#d9d2c4"/>
+          <!-- Loop box -->
+          <rect x="638" y="80" width="140" height="100" rx="10" fill="white" stroke="#d9d2c4" stroke-width="1.5"/>
+          <text x="708" y="118" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="18" fill="#1a1a1a">Loop</text>
+          <text x="708" y="145" text-anchor="middle" font-family="Inter" font-size="12" fill="#6b6b6b">Observe, decide,</text>
+          <text x="708" y="162" text-anchor="middle" font-family="Inter" font-size="12" fill="#6b6b6b">act, repeat</text>
+          <!-- Plus signs -->
+          <text x="203" y="136" text-anchor="middle" font-family="Inter" font-weight="300" font-size="20" fill="#d9d2c4">+</text>
+          <text x="409" y="136" text-anchor="middle" font-family="Inter" font-weight="300" font-size="20" fill="#d9d2c4">+</text>
+          <text x="615" y="136" text-anchor="middle" font-family="Inter" font-weight="300" font-size="20" fill="#d9d2c4">+</text>
+          <!-- Bottom label -->
+          <text x="400" y="230" text-anchor="middle" font-family="JetBrains Mono" font-size="11" letter-spacing="0.08em" fill="#d04b1f">LLM + TOOLS + MEMORY + LOOP = AGENT</text>
+        </svg>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Foundations</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">4 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 5: WHEN TO USE / WHEN NOT ======================== -->
+  <div class="slide" data-section="Foundations">
+    <div class="topbar">
+      <span class="kicker">Foundations</span>
+      <span class="counter">5 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Decision Framework</div>
+      <h2>When to use agents — <em>and when not</em></h2>
+      <div class="two-col" style="margin-top: 12px;">
+        <div>
+          <h3 style="color: var(--ink); font-size: 1.15rem; font-weight: 600; margin-bottom: 16px;">Use an agent when</h3>
+          <ul class="decision-list">
+            <li><span class="icon" style="color: var(--accent);">&#10003;</span> Task requires multi-step reasoning</li>
+            <li><span class="icon" style="color: var(--accent);">&#10003;</span> Dynamic tool selection needed</li>
+            <li><span class="icon" style="color: var(--accent);">&#10003;</span> Ambiguity in the path to the goal</li>
+            <li><span class="icon" style="color: var(--accent);">&#10003;</span> Context changes mid-execution</li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="color: var(--ink); font-size: 1.15rem; font-weight: 600; margin-bottom: 16px;">Skip the agent when</h3>
+          <ul class="decision-list">
+            <li><span class="icon" style="color: var(--slate);">&#10007;</span> A simple prompt chain or flowchart works</li>
+            <li><span class="icon" style="color: var(--slate);">&#10007;</span> Deterministic rules cover every case</li>
+            <li><span class="icon" style="color: var(--slate);">&#10007;</span> Latency or cost budget is tight</li>
+            <li><span class="icon" style="color: var(--slate);">&#10007;</span> Auditability requires a fixed path</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top: 40px; padding: 20px 28px; background: white; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0;">
+        <p style="font-family: var(--font-display); font-style: italic; font-size: 1.1rem; color: var(--ink);">"If a flowchart can solve it, don't use an agent."</p>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Foundations</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">5 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 6: THE AGENT LOOP (ANIMATED) ======================== -->
+  <div class="slide" data-section="Foundations" id="slide-6">
+    <div class="topbar">
+      <span class="kicker">Foundations</span>
+      <span class="counter">6 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Core Mechanism</div>
+      <h2>The agent <em>loop</em></h2>
+      <p class="subtitle" style="margin-bottom: 28px;">Every agentic system follows the same fundamental cycle.</p>
+      <div class="diagram-container">
+        <svg id="agent-loop-svg" viewBox="0 0 860 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Step 1: Prompt -->
+          <g class="loop-step" id="loop-s1" opacity="0">
+            <rect x="10" y="110" width="120" height="70" rx="8" fill="white" stroke="#d9d2c4" stroke-width="1.5"/>
+            <text x="70" y="140" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1a1a1a">Prompt</text>
+            <text x="70" y="158" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">User goal</text>
+          </g>
+          <!-- Arrow 1→2 -->
+          <g class="loop-step" id="loop-a1" opacity="0">
+            <line x1="130" y1="145" x2="158" y2="145" stroke="#d04b1f" stroke-width="1.5"/>
+            <polygon points="158,140 168,145 158,150" fill="#d04b1f"/>
+          </g>
+          <!-- Step 2: LLM -->
+          <g class="loop-step" id="loop-s2" opacity="0">
+            <rect x="168" y="110" width="120" height="70" rx="8" fill="white" stroke="#d04b1f" stroke-width="1.5"/>
+            <text x="228" y="140" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#d04b1f">LLM</text>
+            <text x="228" y="158" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">Reason &amp; plan</text>
+          </g>
+          <!-- Arrow 2→3 -->
+          <g class="loop-step" id="loop-a2" opacity="0">
+            <line x1="288" y1="145" x2="316" y2="145" stroke="#d04b1f" stroke-width="1.5"/>
+            <polygon points="316,140 326,145 316,150" fill="#d04b1f"/>
+          </g>
+          <!-- Step 3: Tool Call -->
+          <g class="loop-step" id="loop-s3" opacity="0">
+            <rect x="326" y="110" width="120" height="70" rx="8" fill="white" stroke="#d9d2c4" stroke-width="1.5"/>
+            <text x="386" y="140" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1a1a1a">Tool Call</text>
+            <text x="386" y="158" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">Execute action</text>
+          </g>
+          <!-- Arrow 3→4 -->
+          <g class="loop-step" id="loop-a3" opacity="0">
+            <line x1="446" y1="145" x2="474" y2="145" stroke="#d04b1f" stroke-width="1.5"/>
+            <polygon points="474,140 484,145 474,150" fill="#d04b1f"/>
+          </g>
+          <!-- Step 4: Observation -->
+          <g class="loop-step" id="loop-s4" opacity="0">
+            <rect x="484" y="110" width="120" height="70" rx="8" fill="white" stroke="#d9d2c4" stroke-width="1.5"/>
+            <text x="544" y="140" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1a1a1a">Observe</text>
+            <text x="544" y="158" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">Read result</text>
+          </g>
+          <!-- Loop arrow back -->
+          <g class="loop-step" id="loop-back" opacity="0">
+            <path d="M544 180 L544 220 Q544 240 524 240 L248 240 Q228 240 228 220 L228 180" stroke="#d04b1f" stroke-width="1.5" fill="none" stroke-dasharray="6 4"/>
+            <polygon points="223,185 228,175 233,185" fill="#d04b1f"/>
+            <text x="386" y="258" text-anchor="middle" font-family="JetBrains Mono" font-size="10" letter-spacing="0.06em" fill="#d04b1f">LOOP UNTIL DONE</text>
+          </g>
+          <!-- Arrow to answer -->
+          <g class="loop-step" id="loop-a4" opacity="0">
+            <line x1="604" y1="145" x2="632" y2="145" stroke="#d04b1f" stroke-width="1.5"/>
+            <polygon points="632,140 642,145 632,150" fill="#d04b1f"/>
+          </g>
+          <!-- Step 5: Answer -->
+          <g class="loop-step" id="loop-s5" opacity="0">
+            <rect x="642" y="110" width="120" height="70" rx="8" fill="white" stroke="#d04b1f" stroke-width="2"/>
+            <text x="702" y="140" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#d04b1f">Answer</text>
+            <text x="702" y="158" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">Final response</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Foundations</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">6 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 7: COMPONENTS ======================== -->
+  <div class="slide" data-section="Foundations">
+    <div class="topbar">
+      <span class="kicker">Foundations</span>
+      <span class="counter">7 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Building Blocks</div>
+      <h2>Components of an <em>agentic</em> app</h2>
+      <p class="subtitle" style="margin-bottom: 28px;">Five building blocks, each with distinct responsibilities.</p>
+      <div class="component-grid">
+        <div class="component-card">
+          <div class="comp-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d04b1f" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>
+          </div>
+          <div class="comp-title">Model</div>
+          <div class="comp-desc">The reasoning engine. Pick by task complexity and cost tolerance.</div>
+        </div>
+        <div class="component-card" style="border-color: var(--accent);">
+          <div class="comp-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d04b1f" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </div>
+          <div class="comp-title">Tools</div>
+          <div class="comp-desc">APIs, databases, code execution. How the agent acts on the world.</div>
+        </div>
+        <div class="component-card">
+          <div class="comp-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d04b1f" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          </div>
+          <div class="comp-title">Instructions</div>
+          <div class="comp-desc">System prompt. Defines persona, constraints, and guardrails.</div>
+        </div>
+        <div class="component-card">
+          <div class="comp-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d04b1f" stroke-width="1.5"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div class="comp-title">Memory</div>
+          <div class="comp-desc">Short-term context window and long-term persistent store.</div>
+        </div>
+        <div class="component-card">
+          <div class="comp-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d04b1f" stroke-width="1.5"><path d="M12 2l3 7h7l-5.5 4.5 2 7L12 16l-6.5 4.5 2-7L2 9h7z"/></svg>
+          </div>
+          <div class="comp-title">Orchestrator</div>
+          <div class="comp-desc">Manages the loop, routes between agents, handles errors.</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Foundations</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">7 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 8: TOOL DEFINITIONS (CODE) ======================== -->
+  <div class="slide" data-section="Foundations">
+    <div class="topbar">
+      <span class="kicker">Foundations</span>
+      <span class="counter">8 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Code</div>
+      <h2>Tool <em>definitions</em></h2>
+      <p class="subtitle" style="margin-bottom: 24px;">The docstring is the interface. The model reads it to decide when and how to call your tool.</p>
+      <div class="two-col" style="gap: 48px; align-items: start;">
+        <div>
+          <pre><code class="language-python">from strands import tool
+
+@tool
+def lookup_order(order_id: str) -> dict:
+    """Look up an order by its ID.
+
+    Returns order status, items,
+    and shipping details.
+    Use when the user asks about
+    a specific order.
+    """
+    response = orders_db.get(order_id)
+    return {
+        "status": response.status,
+        "items": response.items,
+        "eta": response.delivery_eta
+    }</code></pre>
+        </div>
+        <div style="padding-top: 8px;">
+          <div class="info-row">
+            <div class="ir-num">1</div>
+            <div>
+              <div class="ir-title">Name matters</div>
+              <div class="ir-desc">The function name is what the model sees in its tool list. Make it verb_noun.</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="ir-num">2</div>
+            <div>
+              <div class="ir-title">Docstring = description</div>
+              <div class="ir-desc">The model uses this to decide when to call the tool. Be precise, not clever.</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="ir-num">3</div>
+            <div>
+              <div class="ir-title">Type hints = schema</div>
+              <div class="ir-desc">Input and output types become the JSON schema the model follows.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Foundations</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">8 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 9: TOKENS 101 ======================== -->
+  <div class="slide" data-section="Economics">
+    <div class="topbar">
+      <span class="kicker">Economics</span>
+      <span class="counter">9 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Fundamentals</div>
+      <h2>Tokens <em>101</em></h2>
+      <div class="two-col" style="margin-top: 16px; gap: 60px;">
+        <div>
+          <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 12px;">What is a token?</h3>
+          <p style="font-size: 1rem; color: var(--slate); line-height: 1.7; margin-bottom: 20px;">A token is roughly &frac34; of a word in English. The model reads and writes in tokens, and you pay per token.</p>
+          <div class="token-visual">
+            <span class="tok">The</span>
+            <span class="tok">quick</span>
+            <span class="tok">brown</span>
+            <span class="tok">fox</span>
+            <span class="tok">jumped</span>
+            <span class="tok">over</span>
+          </div>
+          <p style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--slate); margin-top: 8px;">6 words &asymp; 6 tokens &asymp; typical English text</p>
+        </div>
+        <div>
+          <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 12px;">Two meters running</h3>
+          <div style="margin-bottom: 20px;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+              <span class="tok input" style="font-weight: 500;">Input tokens</span>
+              <span style="font-size: 0.85rem; color: var(--slate);">What you send to the model</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+              <span class="tok output" style="font-weight: 500;">Output tokens</span>
+              <span style="font-size: 0.85rem; color: var(--slate);">What the model generates</span>
+            </div>
+          </div>
+          <div class="callout" style="margin-top: 0;">
+            <p style="font-family: var(--font-display); font-style: italic; font-size: 1rem; color: var(--ink);">Output tokens cost 3&ndash;5&times; more than input tokens.</p>
+            <p style="font-size: 0.85rem; color: var(--slate); margin-top: 4px;">This matters a lot when agents generate long reasoning chains.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Economics</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">9 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 10: TOKEN FLOW (ANIMATED) ======================== -->
+  <div class="slide" data-section="Economics" id="slide-10">
+    <div class="topbar">
+      <span class="kicker">Economics</span>
+      <span class="counter">10 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Cost Driver</div>
+      <h2>Token flow in an <em>agent</em></h2>
+      <p class="subtitle" style="margin-bottom: 24px;">Tokens compound across loop iterations. Each turn re-sends the full context.</p>
+      <div class="diagram-container">
+        <svg id="token-flow-svg" viewBox="0 0 800 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Iteration 1 -->
+          <g class="tf-step" id="tf-1" opacity="0">
+            <text x="60" y="30" text-anchor="middle" font-family="JetBrains Mono" font-size="10" letter-spacing="0.06em" fill="#6b6b6b">ITER 1</text>
+            <rect x="10" y="42" width="100" height="40" rx="4" fill="rgba(124,167,201,0.12)" stroke="#7ca7c9" stroke-width="1"/>
+            <text x="60" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#7ca7c9">1K input</text>
+            <rect x="10" y="86" width="100" height="30" rx="4" fill="rgba(208,75,31,0.08)" stroke="#d04b1f" stroke-width="1"/>
+            <text x="60" y="106" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#d04b1f">500 output</text>
+            <text x="60" y="140" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="500" fill="#1a1a1a">1.5K total</text>
+          </g>
+          <!-- Iteration 2 -->
+          <g class="tf-step" id="tf-2" opacity="0">
+            <text x="220" y="30" text-anchor="middle" font-family="JetBrains Mono" font-size="10" letter-spacing="0.06em" fill="#6b6b6b">ITER 2</text>
+            <rect x="170" y="42" width="100" height="70" rx="4" fill="rgba(124,167,201,0.12)" stroke="#7ca7c9" stroke-width="1"/>
+            <text x="220" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#7ca7c9">1K + 500</text>
+            <text x="220" y="82" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#7ca7c9">+ tool result</text>
+            <text x="220" y="100" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6b6b6b">= 2.5K input</text>
+            <rect x="170" y="116" width="100" height="30" rx="4" fill="rgba(208,75,31,0.08)" stroke="#d04b1f" stroke-width="1"/>
+            <text x="220" y="136" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#d04b1f">800 output</text>
+            <text x="220" y="172" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="500" fill="#1a1a1a">3.3K total</text>
+          </g>
+          <!-- Arrow 1→2 -->
+          <g class="tf-step" id="tf-a1" opacity="0">
+            <line x1="115" y1="80" x2="163" y2="80" stroke="#d9d2c4" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <polygon points="163,76 170,80 163,84" fill="#d9d2c4"/>
+          </g>
+          <!-- Iteration 3 -->
+          <g class="tf-step" id="tf-3" opacity="0">
+            <text x="380" y="30" text-anchor="middle" font-family="JetBrains Mono" font-size="10" letter-spacing="0.06em" fill="#6b6b6b">ITER 3</text>
+            <rect x="330" y="42" width="100" height="90" rx="4" fill="rgba(124,167,201,0.12)" stroke="#7ca7c9" stroke-width="1"/>
+            <text x="380" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#7ca7c9">2.5K + 800</text>
+            <text x="380" y="82" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#7ca7c9">+ tool result</text>
+            <text x="380" y="98" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6b6b6b">= 4.8K input</text>
+            <text x="380" y="118" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6b6b6b">(growing!)</text>
+            <rect x="330" y="136" width="100" height="30" rx="4" fill="rgba(208,75,31,0.08)" stroke="#d04b1f" stroke-width="1"/>
+            <text x="380" y="156" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#d04b1f">600 output</text>
+            <text x="380" y="192" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="500" fill="#1a1a1a">5.4K total</text>
+          </g>
+          <!-- Arrow 2→3 -->
+          <g class="tf-step" id="tf-a2" opacity="0">
+            <line x1="275" y1="90" x2="323" y2="90" stroke="#d9d2c4" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <polygon points="323,86 330,90 323,94" fill="#d9d2c4"/>
+          </g>
+          <!-- Cumulative -->
+          <g class="tf-step" id="tf-total" opacity="0">
+            <line x1="10" y1="220" x2="790" y2="220" stroke="#d9d2c4" stroke-width="1"/>
+            <text x="400" y="248" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="16" fill="#d04b1f">3 iterations = 10.2K tokens billed (not 4.5K)</text>
+            <text x="400" y="270" text-anchor="middle" font-family="Inter" font-size="12" fill="#6b6b6b">Context re-send is the hidden cost multiplier in agentic systems</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Economics</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">10 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 11: COST VS LATENCY ======================== -->
+  <div class="slide" data-section="Economics">
+    <div class="topbar">
+      <span class="kicker">Economics</span>
+      <span class="counter">11 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Tradeoffs</div>
+      <h2>Cost vs <em>latency</em></h2>
+      <p class="subtitle" style="margin-bottom: 24px;">Pick the right model for each sub-task, not one model for everything.</p>
+      <div class="diagram-container">
+        <svg viewBox="0 0 800 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Axis -->
+          <line x1="100" y1="240" x2="740" y2="240" stroke="#d9d2c4" stroke-width="1.5"/>
+          <line x1="100" y1="240" x2="100" y2="40" stroke="#d9d2c4" stroke-width="1.5"/>
+          <!-- Y label -->
+          <text x="40" y="140" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#6b6b6b" transform="rotate(-90, 40, 140)">CAPABILITY &amp; COST</text>
+          <!-- X label -->
+          <text x="420" y="270" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#6b6b6b">LATENCY (TIME TO FIRST TOKEN)</text>
+          <!-- Small models cluster -->
+          <circle cx="220" cy="190" r="32" fill="rgba(124,167,201,0.1)" stroke="#7ca7c9" stroke-width="1.5"/>
+          <text x="220" y="186" text-anchor="middle" font-family="Inter" font-weight="500" font-size="11" fill="#1a1a1a">Haiku</text>
+          <text x="220" y="200" text-anchor="middle" font-family="Inter" font-size="9" fill="#6b6b6b">Fast + cheap</text>
+          <!-- Mid models -->
+          <circle cx="400" cy="120" r="38" fill="rgba(208,75,31,0.06)" stroke="#d04b1f" stroke-width="1.5"/>
+          <text x="400" y="116" text-anchor="middle" font-family="Inter" font-weight="500" font-size="11" fill="#d04b1f">Sonnet</text>
+          <text x="400" y="130" text-anchor="middle" font-family="Inter" font-size="9" fill="#6b6b6b">Balanced</text>
+          <!-- Large models -->
+          <circle cx="600" cy="72" r="42" fill="rgba(208,75,31,0.1)" stroke="#d04b1f" stroke-width="2"/>
+          <text x="600" y="68" text-anchor="middle" font-family="Inter" font-weight="500" font-size="11" fill="#d04b1f">Opus</text>
+          <text x="600" y="82" text-anchor="middle" font-family="Inter" font-size="9" fill="#6b6b6b">Most capable</text>
+          <!-- Strategy callout -->
+          <rect x="480" y="180" width="260" height="52" rx="6" fill="white" stroke="#d04b1f" stroke-width="1"/>
+          <text x="610" y="200" text-anchor="middle" font-family="Inter" font-weight="500" font-size="11" fill="#d04b1f">Smart strategy: route by task</text>
+          <text x="610" y="218" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">Big model plans, small model executes</text>
+        </svg>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Economics</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">11 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 12: WHAT IS BEDROCK ======================== -->
+  <div class="slide" data-section="AWS Stack">
+    <div class="topbar">
+      <span class="kicker">AWS Stack</span>
+      <span class="counter">12 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Platform</div>
+      <h2>What is <em>Bedrock</em></h2>
+      <p class="subtitle" style="margin-bottom: 28px;">One API, many models, enterprise plumbing included.</p>
+      <div class="three-col">
+        <div class="compare-card">
+          <h3>Multi-model access</h3>
+          <ul>
+            <li data-icon="&rarr;">Claude (Anthropic)</li>
+            <li data-icon="&rarr;">Llama (Meta)</li>
+            <li data-icon="&rarr;">Titan (Amazon)</li>
+            <li data-icon="&rarr;">Mistral, Cohere, AI21</li>
+          </ul>
+        </div>
+        <div class="compare-card">
+          <h3>Enterprise features</h3>
+          <ul>
+            <li data-icon="&rarr;">IAM-native access control</li>
+            <li data-icon="&rarr;">VPC endpoints</li>
+            <li data-icon="&rarr;">CloudWatch logging</li>
+            <li data-icon="&rarr;">Data stays in your account</li>
+          </ul>
+        </div>
+        <div class="compare-card" style="border-color: var(--accent);">
+          <h3 style="color: var(--accent);">Beyond inference</h3>
+          <ul>
+            <li data-icon="&rarr;">Knowledge Bases (RAG)</li>
+            <li data-icon="&rarr;">Guardrails (safety)</li>
+            <li data-icon="&rarr;">Model evaluation</li>
+            <li data-icon="&rarr;">Fine-tuning</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">AWS Stack</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">12 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 13: WHAT IS STRANDS ======================== -->
+  <div class="slide" data-section="AWS Stack">
+    <div class="topbar">
+      <span class="kicker">AWS Stack</span>
+      <span class="counter">13 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">SDK</div>
+      <h2>What is <em>Strands</em></h2>
+      <p class="subtitle" style="margin-bottom: 28px;">Open-source, code-first agent SDK. Built by AWS, model-agnostic.</p>
+      <div class="two-col" style="gap: 60px;">
+        <div>
+          <div class="info-row">
+            <div class="ir-num">1</div>
+            <div>
+              <div class="ir-title">Code-first, not config-first</div>
+              <div class="ir-desc">You write Python, not YAML. The agent loop is a plain Python loop with no hidden abstractions.</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="ir-num">2</div>
+            <div>
+              <div class="ir-title">Model-agnostic</div>
+              <div class="ir-desc">Works with Bedrock, OpenAI, Anthropic direct, or any compatible API. Swap models without rewriting agents.</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="ir-num">3</div>
+            <div>
+              <div class="ir-title">Minimal abstraction</div>
+              <div class="ir-desc">If you can write a Python function, you can build a Strands agent. No framework ceremony.</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="info-row">
+            <div class="ir-num">4</div>
+            <div>
+              <div class="ir-title">Built-in tool support</div>
+              <div class="ir-desc">Decorator-based tool definitions. The framework handles schema generation and invocation.</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="ir-num">5</div>
+            <div>
+              <div class="ir-title">Multi-agent ready</div>
+              <div class="ir-desc">Supervisor, sequential, and swarm patterns built in. Agents can coordinate out of the box.</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="ir-num">6</div>
+            <div>
+              <div class="ir-title">Open source</div>
+              <div class="ir-desc">Apache 2.0 license. Inspect the loop, extend the framework, contribute upstream.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">AWS Stack</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">13 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 14: STRANDS VS LANGCHAIN ======================== -->
+  <div class="slide" data-section="AWS Stack">
+    <div class="topbar">
+      <span class="kicker">AWS Stack</span>
+      <span class="counter">14 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Comparison</div>
+      <h2>Strands vs <em>LangChain</em></h2>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th class="col-feature">Dimension</th>
+            <th>Strands</th>
+            <th>LangChain</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-feature">Philosophy</td>
+            <td>Code-first, explicit</td>
+            <td>Abstraction-first, declarative</td>
+          </tr>
+          <tr>
+            <td class="col-feature">Learning curve</td>
+            <td>Low &mdash; plain Python</td>
+            <td>Moderate &mdash; framework concepts</td>
+          </tr>
+          <tr>
+            <td class="col-feature">Debuggability</td>
+            <td>High &mdash; standard debugger works</td>
+            <td>Medium &mdash; abstraction layers can obscure</td>
+          </tr>
+          <tr>
+            <td class="col-feature">Ecosystem</td>
+            <td>Growing, AWS-native integrations</td>
+            <td>Mature, 700+ integrations</td>
+          </tr>
+          <tr>
+            <td class="col-feature">Multi-agent</td>
+            <td>Built-in patterns</td>
+            <td>Via LangGraph (separate package)</td>
+          </tr>
+          <tr>
+            <td class="col-feature">Maturity</td>
+            <td>Newer (2024)</td>
+            <td>Established (2022)</td>
+          </tr>
+          <tr>
+            <td class="col-feature">Best for</td>
+            <td>New AWS-native projects</td>
+            <td>Teams with existing LangChain investment</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout" style="margin-top: 20px;">
+        <p style="font-size: 0.85rem; color: var(--slate);"><strong style="color: var(--ink);">Note:</strong> AWS AgentCore exists as a managed agent runtime layer &mdash; we won't cover it today, but it handles deployment and scaling if you want to skip the infra work.</p>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">AWS Stack</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">14 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 15: STRANDS CAPABILITIES ======================== -->
+  <div class="slide" data-section="AWS Stack">
+    <div class="topbar">
+      <span class="kicker">AWS Stack</span>
+      <span class="counter">15 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Features</div>
+      <h2>Strands <em>capabilities</em></h2>
+      <p class="subtitle" style="margin-bottom: 24px;">What ships in the box.</p>
+      <div class="pill-cloud">
+        <span class="pill accent">@tool decorator</span>
+        <span class="pill accent">Streaming responses</span>
+        <span class="pill accent">Conversation memory</span>
+        <span class="pill accent">Multi-agent orchestration</span>
+        <span class="pill">Model-agnostic</span>
+        <span class="pill">Bedrock integration</span>
+        <span class="pill">OpenAI compatible</span>
+        <span class="pill">Anthropic direct</span>
+        <span class="pill">Async support</span>
+        <span class="pill">Observability hooks</span>
+        <span class="pill">Callback system</span>
+        <span class="pill">Error recovery</span>
+        <span class="pill">Retry logic</span>
+        <span class="pill">Token tracking</span>
+        <span class="pill">Session management</span>
+        <span class="pill">Custom prompts</span>
+      </div>
+      <div class="callout" style="margin-top: 28px;">
+        <p style="font-size: 0.85rem; color: var(--slate);"><strong style="color: var(--ink);">Not included:</strong> vector store (use Bedrock Knowledge Bases), UI framework, or deployment runtime (use AgentCore or your own infra).</p>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">AWS Stack</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">15 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 16: MINIMAL STRANDS AGENT (CODE) ======================== -->
+  <div class="slide" data-section="AWS Stack">
+    <div class="topbar">
+      <span class="kicker">AWS Stack</span>
+      <span class="counter">16 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Code</div>
+      <h2>Minimal Strands <em>agent</em></h2>
+      <p class="subtitle" style="margin-bottom: 24px;">A working agent in ~10 lines. This is the hello world.</p>
+      <div class="two-col" style="gap: 48px; align-items: start;">
+        <div>
+          <pre><code class="language-python">from strands import Agent, tool
+
+@tool
+def get_weather(city: str) -> str:
+    """Get current weather for a city."""
+    return f"72°F and sunny in {city}"
+
+agent = Agent(
+    tools=[get_weather],
+    system_prompt="You are a helpful assistant."
+)
+
+response = agent("What's the weather in Seattle?")
+print(response)</code></pre>
+        </div>
+        <div style="padding-top: 8px;">
+          <div class="info-row">
+            <div class="ir-num">1</div>
+            <div>
+              <div class="ir-title">Define tools as functions</div>
+              <div class="ir-desc">The @tool decorator handles schema generation. The docstring tells the model what the tool does.</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="ir-num">2</div>
+            <div>
+              <div class="ir-title">Create the agent</div>
+              <div class="ir-desc">Pass tools and a system prompt. Strands manages the loop, tool dispatch, and response assembly.</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="ir-num">3</div>
+            <div>
+              <div class="ir-title">Run it</div>
+              <div class="ir-desc">Call the agent like a function. It reasons, calls tools, and returns a final answer. That's it.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">AWS Stack</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">16 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 17: AGENT ORCHESTRATION ======================== -->
+  <div class="slide" data-section="AWS Stack">
+    <div class="topbar">
+      <span class="kicker">AWS Stack</span>
+      <span class="counter">17 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Patterns</div>
+      <h2>Agent <em>orchestration</em></h2>
+      <p class="subtitle" style="margin-bottom: 20px;">Four patterns, escalating in complexity. Start simple.</p>
+      <div class="diagram-container">
+        <svg viewBox="0 0 860 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Pattern 1: Single -->
+          <g>
+            <text x="108" y="28" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="0.08em" fill="#d04b1f">SINGLE</text>
+            <rect x="68" y="44" width="80" height="50" rx="6" fill="white" stroke="#d04b1f" stroke-width="1.5"/>
+            <text x="108" y="74" text-anchor="middle" font-family="Inter" font-weight="500" font-size="11" fill="#1a1a1a">Agent</text>
+            <text x="108" y="120" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">One agent,</text>
+            <text x="108" y="134" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">one task</text>
+          </g>
+          <!-- Pattern 2: Supervisor -->
+          <g>
+            <text x="310" y="28" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="0.08em" fill="#d04b1f">SUPERVISOR</text>
+            <rect x="270" y="44" width="80" height="40" rx="6" fill="white" stroke="#d04b1f" stroke-width="1.5"/>
+            <text x="310" y="70" text-anchor="middle" font-family="Inter" font-weight="500" font-size="10" fill="#d04b1f">Boss</text>
+            <line x1="290" y1="84" x2="270" y2="110" stroke="#d9d2c4" stroke-width="1"/>
+            <line x1="310" y1="84" x2="310" y2="110" stroke="#d9d2c4" stroke-width="1"/>
+            <line x1="330" y1="84" x2="350" y2="110" stroke="#d9d2c4" stroke-width="1"/>
+            <rect x="248" y="110" width="44" height="30" rx="4" fill="white" stroke="#d9d2c4" stroke-width="1"/>
+            <text x="270" y="130" text-anchor="middle" font-family="Inter" font-size="8" fill="#6b6b6b">A1</text>
+            <rect x="288" y="110" width="44" height="30" rx="4" fill="white" stroke="#d9d2c4" stroke-width="1"/>
+            <text x="310" y="130" text-anchor="middle" font-family="Inter" font-size="8" fill="#6b6b6b">A2</text>
+            <rect x="328" y="110" width="44" height="30" rx="4" fill="white" stroke="#d9d2c4" stroke-width="1"/>
+            <text x="350" y="130" text-anchor="middle" font-family="Inter" font-size="8" fill="#6b6b6b">A3</text>
+            <text x="310" y="168" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">Delegates to</text>
+            <text x="310" y="182" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">specialists</text>
+          </g>
+          <!-- Pattern 3: Sequential -->
+          <g>
+            <text x="530" y="28" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="0.08em" fill="#d04b1f">SEQUENTIAL</text>
+            <rect x="468" y="52" width="44" height="30" rx="4" fill="white" stroke="#d04b1f" stroke-width="1.5"/>
+            <text x="490" y="72" text-anchor="middle" font-family="Inter" font-size="9" fill="#1a1a1a">A1</text>
+            <line x1="512" y1="67" x2="524" y2="67" stroke="#d04b1f" stroke-width="1"/>
+            <polygon points="524,63 530,67 524,71" fill="#d04b1f"/>
+            <rect x="530" y="52" width="44" height="30" rx="4" fill="white" stroke="#d9d2c4" stroke-width="1"/>
+            <text x="552" y="72" text-anchor="middle" font-family="Inter" font-size="9" fill="#1a1a1a">A2</text>
+            <line x1="574" y1="67" x2="586" y2="67" stroke="#d04b1f" stroke-width="1"/>
+            <polygon points="586,63 592,67 586,71" fill="#d04b1f"/>
+            <rect x="592" y="52" width="44" height="30" rx="4" fill="white" stroke="#d9d2c4" stroke-width="1"/>
+            <text x="614" y="72" text-anchor="middle" font-family="Inter" font-size="9" fill="#1a1a1a">A3</text>
+            <text x="548" y="112" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">Pipeline:</text>
+            <text x="548" y="126" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">hand off in order</text>
+          </g>
+          <!-- Pattern 4: Swarm -->
+          <g>
+            <text x="760" y="28" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="0.08em" fill="#d04b1f">SWARM</text>
+            <rect x="718" y="44" width="38" height="28" rx="4" fill="white" stroke="#d9d2c4" stroke-width="1"/>
+            <text x="737" y="63" text-anchor="middle" font-family="Inter" font-size="8" fill="#6b6b6b">A1</text>
+            <rect x="766" y="44" width="38" height="28" rx="4" fill="white" stroke="#d9d2c4" stroke-width="1"/>
+            <text x="785" y="63" text-anchor="middle" font-family="Inter" font-size="8" fill="#6b6b6b">A2</text>
+            <rect x="718" y="82" width="38" height="28" rx="4" fill="white" stroke="#d9d2c4" stroke-width="1"/>
+            <text x="737" y="101" text-anchor="middle" font-family="Inter" font-size="8" fill="#6b6b6b">A3</text>
+            <rect x="766" y="82" width="38" height="28" rx="4" fill="white" stroke="#d9d2c4" stroke-width="1"/>
+            <text x="785" y="101" text-anchor="middle" font-family="Inter" font-size="8" fill="#6b6b6b">A4</text>
+            <!-- Connection lines -->
+            <line x1="750" y1="63" x2="770" y2="63" stroke="#d9d2c4" stroke-width="0.8"/>
+            <line x1="750" y1="96" x2="770" y2="96" stroke="#d9d2c4" stroke-width="0.8"/>
+            <line x1="737" y1="72" x2="737" y2="82" stroke="#d9d2c4" stroke-width="0.8"/>
+            <line x1="785" y1="72" x2="785" y2="82" stroke="#d9d2c4" stroke-width="0.8"/>
+            <line x1="750" y1="68" x2="770" y2="86" stroke="#d9d2c4" stroke-width="0.6"/>
+            <line x1="770" y1="68" x2="750" y2="86" stroke="#d9d2c4" stroke-width="0.6"/>
+            <text x="760" y="136" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">Peer-to-peer</text>
+            <text x="760" y="150" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">collaboration</text>
+          </g>
+          <!-- Bottom recommendation -->
+          <line x1="40" y1="220" x2="820" y2="220" stroke="#d9d2c4" stroke-width="1"/>
+          <text x="430" y="252" text-anchor="middle" font-family="Inter" font-size="13" fill="#1a1a1a">Start with <tspan font-weight="600" fill="#d04b1f">single</tspan>. Move to <tspan font-weight="600" fill="#d04b1f">supervisor</tspan> when tasks get complex. Avoid swarm unless you need it.</text>
+        </svg>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">AWS Stack</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">17 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 18: AWS ECOSYSTEM GRID ======================== -->
+  <div class="slide" data-section="AWS Stack">
+    <div class="topbar">
+      <span class="kicker">AWS Stack</span>
+      <span class="counter">18 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Big Picture</div>
+      <h2>AWS ecosystem <em>grid</em></h2>
+      <p class="subtitle" style="margin-bottom: 20px;">The pieces that fit together for agentic AI on AWS.</p>
+      <div class="aws-grid">
+        <div class="aws-tile core">
+          <div class="aws-name">Bedrock</div>
+          <div class="aws-role">Model inference &amp; management</div>
+        </div>
+        <div class="aws-tile core">
+          <div class="aws-name">Strands SDK</div>
+          <div class="aws-role">Agent framework</div>
+        </div>
+        <div class="aws-tile core">
+          <div class="aws-name">Knowledge Bases</div>
+          <div class="aws-role">Managed RAG</div>
+        </div>
+        <div class="aws-tile core">
+          <div class="aws-name">Guardrails</div>
+          <div class="aws-role">Safety &amp; compliance</div>
+        </div>
+        <div class="aws-tile">
+          <div class="aws-name">AgentCore</div>
+          <div class="aws-role">Managed agent runtime</div>
+        </div>
+        <div class="aws-tile">
+          <div class="aws-name">Lambda</div>
+          <div class="aws-role">Serverless compute</div>
+        </div>
+        <div class="aws-tile">
+          <div class="aws-name">Step Functions</div>
+          <div class="aws-role">Workflow orchestration</div>
+        </div>
+        <div class="aws-tile">
+          <div class="aws-name">OpenSearch</div>
+          <div class="aws-role">Vector search</div>
+        </div>
+        <div class="aws-tile">
+          <div class="aws-name">S3</div>
+          <div class="aws-role">Document storage</div>
+        </div>
+        <div class="aws-tile">
+          <div class="aws-name">CloudWatch</div>
+          <div class="aws-role">Monitoring &amp; logging</div>
+        </div>
+        <div class="aws-tile">
+          <div class="aws-name">IAM</div>
+          <div class="aws-role">Access control</div>
+        </div>
+        <div class="aws-tile">
+          <div class="aws-name">VPC</div>
+          <div class="aws-role">Network isolation</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">AWS Stack</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">18 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 19: WHY GROUNDING MATTERS ======================== -->
+  <div class="slide" data-section="Grounding & Memory">
+    <div class="topbar">
+      <span class="kicker">Grounding &amp; Memory</span>
+      <span class="counter">19 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Trust</div>
+      <h2>Why <em>grounding</em> matters</h2>
+      <div class="two-col" style="margin-top: 20px; gap: 60px;">
+        <div>
+          <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 16px;">The problem</h3>
+          <p style="font-size: 1rem; line-height: 1.7; color: var(--slate); margin-bottom: 20px;">LLMs generate plausible-sounding text that may be factually wrong. They don't know what they don't know.</p>
+          <div class="compare-card" style="background: rgba(208, 75, 31, 0.03); border-color: var(--accent);">
+            <h3 style="font-size: 0.95rem;">Without grounding</h3>
+            <ul>
+              <li data-icon="&times;">Invents product features</li>
+              <li data-icon="&times;">Cites non-existent policies</li>
+              <li data-icon="&times;">Fabricates statistics</li>
+              <li data-icon="&times;">Confidently wrong</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 16px;">The solution</h3>
+          <p style="font-size: 1rem; line-height: 1.7; color: var(--slate); margin-bottom: 20px;">Grounding gives the model access to real, verified data at inference time. It references instead of improvising.</p>
+          <div class="compare-card">
+            <h3 style="font-size: 0.95rem; color: var(--accent);">With grounding</h3>
+            <ul>
+              <li data-icon="&#10003;">Answers from your documents</li>
+              <li data-icon="&#10003;">Cites actual sources</li>
+              <li data-icon="&#10003;">Says "I don't know" when appropriate</li>
+              <li data-icon="&#10003;">Verifiable and auditable</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Grounding &amp; Memory</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">19 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 20: VECTOR STORES & RAG (ANIMATED) ======================== -->
+  <div class="slide" data-section="Grounding & Memory" id="slide-20">
+    <div class="topbar">
+      <span class="kicker">Grounding &amp; Memory</span>
+      <span class="counter">20 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Architecture</div>
+      <h2>Vector stores &amp; <em>RAG</em></h2>
+      <p class="subtitle" style="margin-bottom: 24px;">Retrieval-Augmented Generation in five stages.</p>
+      <div class="diagram-container">
+        <svg id="rag-svg" viewBox="0 0 860 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Stage 1: Embed -->
+          <g class="rag-step" id="rag-1" opacity="0">
+            <rect x="10" y="60" width="140" height="80" rx="8" fill="white" stroke="#d04b1f" stroke-width="1.5"/>
+            <text x="80" y="88" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="0.06em" fill="#d04b1f">01 EMBED</text>
+            <text x="80" y="110" text-anchor="middle" font-family="Inter" font-size="11" fill="#1a1a1a">Documents</text>
+            <text x="80" y="126" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">&rarr; vectors</text>
+          </g>
+          <!-- Arrow -->
+          <g class="rag-step" id="rag-a1" opacity="0">
+            <line x1="150" y1="100" x2="174" y2="100" stroke="#d04b1f" stroke-width="1.5"/>
+            <polygon points="174,96 182,100 174,104" fill="#d04b1f"/>
+          </g>
+          <!-- Stage 2: Store -->
+          <g class="rag-step" id="rag-2" opacity="0">
+            <rect x="182" y="60" width="140" height="80" rx="8" fill="white" stroke="#d9d2c4" stroke-width="1.5"/>
+            <text x="252" y="88" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="0.06em" fill="#d04b1f">02 STORE</text>
+            <text x="252" y="110" text-anchor="middle" font-family="Inter" font-size="11" fill="#1a1a1a">Vector DB</text>
+            <text x="252" y="126" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">indexed &amp; searchable</text>
+          </g>
+          <!-- Arrow -->
+          <g class="rag-step" id="rag-a2" opacity="0">
+            <line x1="322" y1="100" x2="346" y2="100" stroke="#d04b1f" stroke-width="1.5"/>
+            <polygon points="346,96 354,100 346,104" fill="#d04b1f"/>
+          </g>
+          <!-- Stage 3: Retrieve -->
+          <g class="rag-step" id="rag-3" opacity="0">
+            <rect x="354" y="60" width="140" height="80" rx="8" fill="white" stroke="#d04b1f" stroke-width="1.5"/>
+            <text x="424" y="88" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="0.06em" fill="#d04b1f">03 RETRIEVE</text>
+            <text x="424" y="110" text-anchor="middle" font-family="Inter" font-size="11" fill="#1a1a1a">Query &rarr; match</text>
+            <text x="424" y="126" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">top-k relevant chunks</text>
+          </g>
+          <!-- Arrow -->
+          <g class="rag-step" id="rag-a3" opacity="0">
+            <line x1="494" y1="100" x2="518" y2="100" stroke="#d04b1f" stroke-width="1.5"/>
+            <polygon points="518,96 526,100 518,104" fill="#d04b1f"/>
+          </g>
+          <!-- Stage 4: Augment -->
+          <g class="rag-step" id="rag-4" opacity="0">
+            <rect x="526" y="60" width="140" height="80" rx="8" fill="white" stroke="#d9d2c4" stroke-width="1.5"/>
+            <text x="596" y="88" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="0.06em" fill="#d04b1f">04 AUGMENT</text>
+            <text x="596" y="110" text-anchor="middle" font-family="Inter" font-size="11" fill="#1a1a1a">Inject context</text>
+            <text x="596" y="126" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">into the prompt</text>
+          </g>
+          <!-- Arrow -->
+          <g class="rag-step" id="rag-a4" opacity="0">
+            <line x1="666" y1="100" x2="690" y2="100" stroke="#d04b1f" stroke-width="1.5"/>
+            <polygon points="690,96 698,100 690,104" fill="#d04b1f"/>
+          </g>
+          <!-- Stage 5: Generate -->
+          <g class="rag-step" id="rag-5" opacity="0">
+            <rect x="698" y="60" width="140" height="80" rx="8" fill="white" stroke="#d04b1f" stroke-width="2"/>
+            <text x="768" y="88" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="0.06em" fill="#d04b1f">05 GENERATE</text>
+            <text x="768" y="110" text-anchor="middle" font-family="Inter" font-size="11" fill="#1a1a1a">LLM answers</text>
+            <text x="768" y="126" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">grounded response</text>
+          </g>
+          <!-- Bottom note -->
+          <g class="rag-step" id="rag-note" opacity="0">
+            <text x="430" y="186" text-anchor="middle" font-family="Inter" font-size="12" fill="#6b6b6b">Quality depends on chunking strategy, embedding model, and retrieval tuning</text>
+            <text x="430" y="206" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#d04b1f">GARBAGE IN &rarr; GARBAGE OUT</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Grounding &amp; Memory</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">20 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 21: BEDROCK KNOWLEDGE BASES ======================== -->
+  <div class="slide" data-section="Grounding & Memory">
+    <div class="topbar">
+      <span class="kicker">Grounding &amp; Memory</span>
+      <span class="counter">21 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Managed RAG</div>
+      <h2>Bedrock <em>Knowledge Bases</em></h2>
+      <p class="subtitle" style="margin-bottom: 24px;">Point it at S3. It handles chunking, embedding, indexing, and retrieval.</p>
+      <div class="two-col" style="gap: 48px;">
+        <div>
+          <div class="info-row">
+            <div class="ir-num">1</div>
+            <div>
+              <div class="ir-title">Ingest from S3</div>
+              <div class="ir-desc">PDFs, HTML, Word, CSVs. Automatic chunking with configurable strategies.</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="ir-num">2</div>
+            <div>
+              <div class="ir-title">Managed embeddings</div>
+              <div class="ir-desc">Titan Embeddings or Cohere. No infra to manage for the embedding pipeline.</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="ir-num">3</div>
+            <div>
+              <div class="ir-title">Multiple vector stores</div>
+              <div class="ir-desc">OpenSearch Serverless, Pinecone, Redis Enterprise, Aurora PostgreSQL.</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="ir-num">4</div>
+            <div>
+              <div class="ir-title">Query API</div>
+              <div class="ir-desc">One API call: question in, grounded answer + citations out.</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="compare-card" style="margin-bottom: 16px;">
+            <h3 style="color: var(--accent); font-size: 0.95rem;">Good for</h3>
+            <ul>
+              <li data-icon="&#10003;">Getting started fast</li>
+              <li data-icon="&#10003;">Standard document Q&amp;A</li>
+              <li data-icon="&#10003;">Teams without ML infra expertise</li>
+            </ul>
+          </div>
+          <div class="compare-card">
+            <h3 style="font-size: 0.95rem;">Less good for</h3>
+            <ul>
+              <li data-icon="&rarr;">Highly custom retrieval logic</li>
+              <li data-icon="&rarr;">Complex hybrid search needs</li>
+              <li data-icon="&rarr;">Sub-document-level precision</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Grounding &amp; Memory</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">21 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 22: MEMORY IN AGENTS ======================== -->
+  <div class="slide" data-section="Grounding & Memory">
+    <div class="topbar">
+      <span class="kicker">Grounding &amp; Memory</span>
+      <span class="counter">22 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">State</div>
+      <h2>Memory in <em>agents</em></h2>
+      <p class="subtitle" style="margin-bottom: 24px;">Two types, different tradeoffs, most production agents use both.</p>
+      <div class="two-col" style="gap: 48px;">
+        <div class="compare-card" style="border-color: var(--accent);">
+          <h3 style="color: var(--accent);">Short-term memory</h3>
+          <ul>
+            <li data-icon="&rarr;">The conversation context window</li>
+            <li data-icon="&rarr;">Grows with each turn</li>
+            <li data-icon="&rarr;">Highly accurate (it's all right there)</li>
+            <li data-icon="&rarr;">Expensive (tokens compound)</li>
+            <li data-icon="&rarr;">Limited by context window size</li>
+          </ul>
+        </div>
+        <div class="compare-card">
+          <h3>Long-term memory</h3>
+          <ul>
+            <li data-icon="&rarr;">Persisted across sessions</li>
+            <li data-icon="&rarr;">Vector stores, databases, key-value</li>
+            <li data-icon="&rarr;">Cheaper at scale</li>
+            <li data-icon="&rarr;">Requires retrieval (can miss)</li>
+            <li data-icon="&rarr;">Needs maintenance and cleanup</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout" style="margin-top: 24px;">
+        <p style="font-family: var(--font-display); font-style: italic; font-size: 1rem; color: var(--ink);">Memory management is an unsolved problem. No framework does it perfectly yet.</p>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Grounding &amp; Memory</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">22 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 23: HUMAN IN THE LOOP ======================== -->
+  <div class="slide" data-section="Production Readiness">
+    <div class="topbar">
+      <span class="kicker">Production Readiness</span>
+      <span class="counter">23 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Oversight</div>
+      <h2>Human-in-the-<em>loop</em></h2>
+      <p class="subtitle" style="margin-bottom: 24px;">The goal isn't to remove humans. It's to put them in the right place.</p>
+      <div class="three-col">
+        <div class="compare-card" style="border-color: var(--accent);">
+          <h3 style="color: var(--accent); font-size: 1rem;">High-stakes actions</h3>
+          <ul>
+            <li data-icon="&rarr;">Financial transactions</li>
+            <li data-icon="&rarr;">Customer data changes</li>
+            <li data-icon="&rarr;">Irreversible operations</li>
+          </ul>
+        </div>
+        <div class="compare-card" style="border-color: var(--accent);">
+          <h3 style="color: var(--accent); font-size: 1rem;">Low-confidence decisions</h3>
+          <ul>
+            <li data-icon="&rarr;">Model uncertainty is high</li>
+            <li data-icon="&rarr;">Ambiguous user intent</li>
+            <li data-icon="&rarr;">Edge cases outside training</li>
+          </ul>
+        </div>
+        <div class="compare-card" style="border-color: var(--accent);">
+          <h3 style="color: var(--accent); font-size: 1rem;">Compliance requirements</h3>
+          <ul>
+            <li data-icon="&rarr;">Regulated industries</li>
+            <li data-icon="&rarr;">Audit trail needed</li>
+            <li data-icon="&rarr;">Approval workflows</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout" style="margin-top: 24px;">
+        <p style="font-size: 0.9rem; color: var(--slate);"><strong style="color: var(--ink);">Implementation:</strong> Approval gates, confidence thresholds, escalation paths. Design these before you ship, not after an incident.</p>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Production Readiness</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">23 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 24: SCORING & EVALUATION ======================== -->
+  <div class="slide" data-section="Production Readiness">
+    <div class="topbar">
+      <span class="kicker">Production Readiness</span>
+      <span class="counter">24 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Measurement</div>
+      <h2>Scoring &amp; <em>evaluation</em></h2>
+      <p class="subtitle" style="margin-bottom: 20px;">If you can't measure it, you can't improve it.</p>
+      <div class="two-col" style="gap: 48px;">
+        <div>
+          <h3 style="font-size: 1.05rem; font-weight: 600; color: var(--ink); margin-bottom: 16px;">What to score</h3>
+          <div class="score-grid" style="grid-template-columns: 1fr;">
+            <div class="score-card">
+              <div class="sc-title">Correctness</div>
+              <div class="sc-desc">Is the answer factually right?</div>
+            </div>
+            <div class="score-card">
+              <div class="sc-title">Relevance</div>
+              <div class="sc-desc">Does it answer the actual question?</div>
+            </div>
+            <div class="score-card">
+              <div class="sc-title">Tool selection</div>
+              <div class="sc-desc">Did it pick the right tools?</div>
+            </div>
+            <div class="score-card">
+              <div class="sc-title">Harmfulness</div>
+              <div class="sc-desc">Did it produce anything unsafe?</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size: 1.05rem; font-weight: 600; color: var(--ink); margin-bottom: 16px;">LLM-as-judge</h3>
+          <p style="font-size: 0.95rem; color: var(--slate); line-height: 1.7; margin-bottom: 16px;">Use a model to evaluate another model's output. Fast and scalable, but has biases.</p>
+          <div class="compare-card">
+            <h3 style="font-size: 0.9rem;">Caveats</h3>
+            <ul>
+              <li data-icon="&rarr;">Prefers verbose answers</li>
+              <li data-icon="&rarr;">Bad at math evaluation</li>
+              <li data-icon="&rarr;">Position bias in comparisons</li>
+              <li data-icon="&rarr;">Use human eval for high-stakes metrics</li>
+            </ul>
+          </div>
+          <div class="callout" style="margin-top: 16px;">
+            <p style="font-size: 0.85rem; color: var(--slate);"><strong style="color: var(--ink);">Build eval into CI/CD.</strong> Don't ship agent changes without regression testing.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Production Readiness</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">24 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 25: GUARDRAILS & GOVERNANCE ======================== -->
+  <div class="slide" data-section="Production Readiness">
+    <div class="topbar">
+      <span class="kicker">Production Readiness</span>
+      <span class="counter">25 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Safety</div>
+      <h2>Guardrails &amp; <em>governance</em></h2>
+      <p class="subtitle" style="margin-bottom: 24px;">Guardrails are the seatbelt. Not optional for production.</p>
+      <div class="diagram-container">
+        <svg viewBox="0 0 800 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Input side -->
+          <rect x="20" y="60" width="180" height="120" rx="8" fill="rgba(124,167,201,0.06)" stroke="#7ca7c9" stroke-width="1.5"/>
+          <text x="110" y="86" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="0.06em" fill="#7ca7c9">INPUT GUARDRAILS</text>
+          <text x="110" y="110" text-anchor="middle" font-family="Inter" font-size="11" fill="#1a1a1a">Block prompt injection</text>
+          <text x="110" y="128" text-anchor="middle" font-family="Inter" font-size="11" fill="#1a1a1a">Filter PII</text>
+          <text x="110" y="146" text-anchor="middle" font-family="Inter" font-size="11" fill="#1a1a1a">Reject off-topic</text>
+          <text x="110" y="164" text-anchor="middle" font-family="Inter" font-size="11" fill="#1a1a1a">Content moderation</text>
+          <!-- Arrow -->
+          <line x1="200" y1="120" x2="260" y2="120" stroke="#d9d2c4" stroke-width="1.5"/>
+          <polygon points="260,116 268,120 260,124" fill="#d9d2c4"/>
+          <!-- Agent box -->
+          <rect x="268" y="80" width="140" height="80" rx="8" fill="white" stroke="#d04b1f" stroke-width="2"/>
+          <text x="338" y="114" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="16" fill="#d04b1f">Agent</text>
+          <text x="338" y="134" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">+ system prompt</text>
+          <text x="338" y="148" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b6b">constraints</text>
+          <!-- Arrow -->
+          <line x1="408" y1="120" x2="468" y2="120" stroke="#d9d2c4" stroke-width="1.5"/>
+          <polygon points="468,116 476,120 468,124" fill="#d9d2c4"/>
+          <!-- Output side -->
+          <rect x="476" y="60" width="180" height="120" rx="8" fill="rgba(208,75,31,0.04)" stroke="#d04b1f" stroke-width="1.5"/>
+          <text x="566" y="86" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="0.06em" fill="#d04b1f">OUTPUT GUARDRAILS</text>
+          <text x="566" y="110" text-anchor="middle" font-family="Inter" font-size="11" fill="#1a1a1a">Block harmful content</text>
+          <text x="566" y="128" text-anchor="middle" font-family="Inter" font-size="11" fill="#1a1a1a">Catch hallucinations</text>
+          <text x="566" y="146" text-anchor="middle" font-family="Inter" font-size="11" fill="#1a1a1a">Policy compliance</text>
+          <text x="566" y="164" text-anchor="middle" font-family="Inter" font-size="11" fill="#1a1a1a">PII redaction</text>
+          <!-- Bedrock Guardrails label -->
+          <rect x="240" y="200" width="320" height="32" rx="6" fill="white" stroke="#d04b1f" stroke-width="1"/>
+          <text x="400" y="220" text-anchor="middle" font-family="JetBrains Mono" font-size="10" letter-spacing="0.04em" fill="#d04b1f">BEDROCK GUARDRAILS &mdash; managed service for both layers</text>
+        </svg>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Production Readiness</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">25 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 26: WHAT WE DIDN'T COVER ======================== -->
+  <div class="slide" data-section="Wrap-up">
+    <div class="topbar">
+      <span class="kicker">Wrap-up</span>
+      <span class="counter">26 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Gaps</div>
+      <h2>What we <em>didn't</em> cover</h2>
+      <p class="subtitle" style="margin-bottom: 24px;">Each of these could be its own session.</p>
+      <div class="notcovered-grid">
+        <div class="notcovered-item">
+          <div class="nc-title">Max iterations / loop of hell</div>
+          <div class="nc-desc">Agents can loop forever without guardrails. Always set iteration limits and timeout budgets.</div>
+        </div>
+        <div class="notcovered-item">
+          <div class="nc-title">Prompt injection</div>
+          <div class="nc-desc">Adversarial inputs that hijack agent behavior. A real and growing attack surface.</div>
+        </div>
+        <div class="notcovered-item">
+          <div class="nc-title">Eval frameworks</div>
+          <div class="nc-desc">RAGAS, DeepEval, custom harnesses. Systematic evaluation is essential but complex.</div>
+        </div>
+        <div class="notcovered-item">
+          <div class="nc-title">Observability</div>
+          <div class="nc-desc">Tracing agent runs, debugging failures, understanding token spend across iterations.</div>
+        </div>
+        <div class="notcovered-item">
+          <div class="nc-title">Cost optimization</div>
+          <div class="nc-desc">Caching, model routing, prompt compression, context window management. Real money on the table.</div>
+        </div>
+        <div class="notcovered-item">
+          <div class="nc-title">Fine-tuning vs. prompting</div>
+          <div class="nc-desc">When to customize the model itself versus improving the prompt and tools.</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Wrap-up</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">26 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 27: KEY TAKEAWAYS ======================== -->
+  <div class="slide" data-section="Wrap-up">
+    <div class="topbar">
+      <span class="kicker">Wrap-up</span>
+      <span class="counter">27 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="label">Summary</div>
+      <h2>Key <em>takeaways</em></h2>
+      <ul class="takeaway-list" style="margin-top: 16px; max-width: 820px;">
+        <li>Agents = LLM + tools + memory + loop. The <strong>loop</strong> is what makes it agentic.</li>
+        <li>Don't use an agent when a flowchart works. Agents add cost, latency, and non-determinism.</li>
+        <li>Tokens compound in loops. <strong>Model your costs</strong> before you scale.</li>
+        <li>Ground everything. Ungrounded agents hallucinate, and hallucinations erode trust.</li>
+        <li>Guardrails and human oversight are not optional &mdash; they're the difference between a <strong>demo</strong> and a <strong>product</strong>.</li>
+      </ul>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Wrap-up</span>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <span class="counter">27 / 28</span>
+    </div>
+  </div>
+
+  <!-- ======================== SLIDE 28: Q&A ======================== -->
+  <div class="slide slide-qa" data-section="Wrap-up">
+    <div class="topbar">
+      <span class="kicker">Wrap-up</span>
+      <span class="counter">28 / 28</span>
+    </div>
+    <div class="slide-body">
+      <div class="title-rule" style="margin: 0 auto 24px;"></div>
+      <h1><em>Questions?</em></h1>
+      <p class="subtitle" style="text-align: center; margin: 0 auto; max-width: 500px;">Thank you for your time. Let's discuss.</p>
+    </div>
+    <div class="bottombar">
+      <span style="text-transform:uppercase; letter-spacing:0.08em;">Wrap-up</span>
+      <div class="progress-track"><div class="progress-fill" style="width: 100%"></div></div>
+      <span class="counter">28 / 28</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ======================== SIDE NAV ======================== -->
+<div class="sidenav-overlay" id="sidenav-overlay"></div>
+<div class="sidenav" id="sidenav">
+  <h2>Contents</h2>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Part 1 — Foundations</div>
+    <button class="nav-item" onclick="goTo(0)">1. Title</button>
+    <button class="nav-item" onclick="goTo(1)">2. Roadmap</button>
+    <button class="nav-item" onclick="goTo(2)">3. What is "Agentic"?</button>
+    <button class="nav-item" onclick="goTo(3)">4. Agentic Solution</button>
+    <button class="nav-item" onclick="goTo(4)">5. When to use agents</button>
+    <button class="nav-item" onclick="goTo(5)">6. The Agent Loop</button>
+    <button class="nav-item" onclick="goTo(6)">7. Components</button>
+    <button class="nav-item" onclick="goTo(7)">8. Tool Definitions</button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Part 2 — Economics</div>
+    <button class="nav-item" onclick="goTo(8)">9. Tokens 101</button>
+    <button class="nav-item" onclick="goTo(9)">10. Token Flow</button>
+    <button class="nav-item" onclick="goTo(10)">11. Cost vs Latency</button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Part 3 — AWS Stack</div>
+    <button class="nav-item" onclick="goTo(11)">12. What is Bedrock</button>
+    <button class="nav-item" onclick="goTo(12)">13. What is Strands</button>
+    <button class="nav-item" onclick="goTo(13)">14. Strands vs LangChain</button>
+    <button class="nav-item" onclick="goTo(14)">15. Strands Capabilities</button>
+    <button class="nav-item" onclick="goTo(15)">16. Minimal Strands Agent</button>
+    <button class="nav-item" onclick="goTo(16)">17. Orchestration</button>
+    <button class="nav-item" onclick="goTo(17)">18. AWS Ecosystem</button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Part 4 — Grounding & Memory</div>
+    <button class="nav-item" onclick="goTo(18)">19. Why Grounding Matters</button>
+    <button class="nav-item" onclick="goTo(19)">20. Vector Stores & RAG</button>
+    <button class="nav-item" onclick="goTo(20)">21. Bedrock Knowledge Bases</button>
+    <button class="nav-item" onclick="goTo(21)">22. Memory in Agents</button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Part 5 — Production Readiness</div>
+    <button class="nav-item" onclick="goTo(22)">23. Human-in-the-loop</button>
+    <button class="nav-item" onclick="goTo(23)">24. Scoring & Evaluation</button>
+    <button class="nav-item" onclick="goTo(24)">25. Guardrails</button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Part 6 — Wrap</div>
+    <button class="nav-item" onclick="goTo(25)">26. What We Didn't Cover</button>
+    <button class="nav-item" onclick="goTo(26)">27. Key Takeaways</button>
+    <button class="nav-item" onclick="goTo(27)">28. Q&A</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+  const sidenav = document.getElementById('sidenav');
+  const overlay = document.getElementById('sidenav-overlay');
+
+  function next() {
+    if (current < total - 1) { current++; updateSlide(); }
+  }
+
+  function prev() {
+    if (current > 0) { current--; updateSlide(); }
+  }
+
+  function toggleNav() {
+    sidenav.classList.toggle('open');
+    overlay.classList.toggle('open');
+  }
+
+  function closeNav() {
+    sidenav.classList.remove('open');
+    overlay.classList.remove('open');
+  }
+
+  window.goTo = function(idx) {
+    current = idx;
+    updateSlide();
+    closeNav();
+  };
+
+  overlay.addEventListener('click', closeNav);
+
+  // --- GSAP Animations ---
+  const animatedSlides = { 5: false, 9: false, 19: false };
+
+  function runAnimation(slideIndex) {
+    if (animatedSlides[slideIndex]) return;
+    animatedSlides[slideIndex] = true;
+
+    if (slideIndex === 5) {
+      // Slide 6: Agent Loop
+      const steps = ['#loop-s1','#loop-a1','#loop-s2','#loop-a2','#loop-s3','#loop-a3','#loop-s4','#loop-back','#loop-a4','#loop-s5'];
+      const tl = gsap.timeline({ delay: 0.3 });
+      steps.forEach((sel) => {
+        tl.to(sel, { opacity: 1, duration: 0.4, ease: 'power2.out' }, '+=0.15');
+      });
+    }
+
+    if (slideIndex === 9) {
+      // Slide 10: Token Flow
+      const steps = ['#tf-1','#tf-a1','#tf-2','#tf-a2','#tf-3','#tf-total'];
+      const tl = gsap.timeline({ delay: 0.3 });
+      steps.forEach((sel) => {
+        tl.to(sel, { opacity: 1, duration: 0.45, ease: 'power2.out' }, '+=0.25');
+      });
+    }
+
+    if (slideIndex === 19) {
+      // Slide 20: RAG pipeline
+      const steps = ['#rag-1','#rag-a1','#rag-2','#rag-a2','#rag-3','#rag-a3','#rag-4','#rag-a4','#rag-5','#rag-note'];
+      const tl = gsap.timeline({ delay: 0.3 });
+      steps.forEach((sel) => {
+        tl.to(sel, { opacity: 1, duration: 0.4, ease: 'power2.out' }, '+=0.15');
+      });
+    }
+  }
+
+  function updateSlide() {
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === current);
+    });
+    const pct = ((current) / (total - 1)) * 100;
+    document.querySelectorAll('.progress-fill').forEach(el => {
+      el.style.width = pct + '%';
+    });
+    document.querySelectorAll('.nav-item').forEach((btn, i) => {
+      btn.classList.toggle('current', i === current);
+    });
+    // Trigger animations
+    if (current in animatedSlides) {
+      setTimeout(() => runAnimation(current), 100);
+    }
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); prev(); }
+    else if (e.key === 'm' || e.key === 'M') { toggleNav(); }
+    else if (e.key === 'Escape') { closeNav(); }
+  });
+
+  // Re-highlight code blocks after DOM is ready
+  Prism.highlightAll();
+
+  updateSlide();
+})();
+</script>
+
+</body>
+</html>
